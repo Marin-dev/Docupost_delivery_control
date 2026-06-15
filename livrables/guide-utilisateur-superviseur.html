@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocuPost — Guide Superviseur</title>
+<style>
+  :root {
+    --primary: #0037B0;
+    --primary-light: #D6E2FF;
+    --primary-dark: #001D6B;
+    --success: #16A34A;
+    --success-light: #DCFCE7;
+    --warning: #B45309;
+    --warning-light: #FEF3C7;
+    --danger: #BA1A1A;
+    --danger-light: #FFDAD6;
+    --tertiary: #7F2500;
+    --tertiary-light: #FFDBCF;
+    --surface: #F8FAFF;
+    --surface-2: #EEF2FF;
+    --border: #C8D3E8;
+    --text: #1A1C2B;
+    --text-muted: #5A6075;
+    --white: #FFFFFF;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 12px rgba(0,55,176,0.10);
+    --shadow-lg: 0 8px 32px rgba(0,55,176,0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #F0F4FF;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* ─── COVER ─── */
+  .cover {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, #2563EB 100%);
+    color: white;
+    padding: 80px 60px 60px;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    bottom: -120px; left: -60px;
+    width: 500px; height: 300px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+  }
+  .cover-logo {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 60px;
+  }
+  .cover-logo-icon {
+    width: 44px; height: 44px;
+    background: white;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .cover-logo-text { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+  .cover-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .cover h1 {
+    font-size: 52px; font-weight: 800;
+    line-height: 1.1; letter-spacing: -1.5px;
+    margin-bottom: 16px;
+  }
+  .cover h1 span { color: #93C5FD; }
+  .cover-subtitle {
+    font-size: 20px; opacity: 0.85;
+    max-width: 520px; margin-bottom: 48px;
+  }
+  .cover-meta {
+    display: flex; gap: 32px;
+    font-size: 13px; opacity: 0.7;
+  }
+  .cover-meta strong { display: block; font-size: 15px; opacity: 1; font-weight: 600; color: white; }
+
+  /* ─── LAYOUT ─── */
+  .layout { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
+  .sidebar {
+    background: white;
+    border-right: 1px solid var(--border);
+    padding: 32px 0;
+    position: sticky; top: 0; height: 100vh;
+    overflow-y: auto;
+  }
+  .sidebar-title {
+    padding: 0 24px 20px;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .nav-section { margin-bottom: 8px; }
+  .nav-section-title {
+    padding: 8px 24px 4px;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 24px;
+    font-size: 14px; font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-radius: 0;
+    transition: all 0.15s;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+  }
+  .nav-item:hover { background: var(--surface-2); color: var(--primary); border-left-color: var(--primary-light); }
+  .nav-item.active { background: var(--primary-light); color: var(--primary); font-weight: 600; border-left-color: var(--primary); }
+  .nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+  .nav-num {
+    margin-left: auto;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 11px; font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 10px;
+  }
+  .main { padding: 48px 56px; max-width: 960px; }
+
+  /* ─── SECTION ─── */
+  .section { margin-bottom: 72px; }
+  .section-header {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--primary-light);
+  }
+  .section-num {
+    width: 44px; height: 44px;
+    background: var(--primary);
+    color: white;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .section-title { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; color: var(--primary-dark); }
+  .section-subtitle { font-size: 15px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ─── SCREEN MOCKUP ─── */
+  .screen-wrap { margin: 28px 0; }
+  .screen-label {
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .screen-label::before {
+    content: '';
+    width: 8px; height: 8px;
+    background: var(--primary);
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .screen {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    font-size: 13px;
+  }
+  /* Browser chrome */
+  .browser-bar {
+    background: #F3F4F6;
+    border-bottom: 1px solid #E5E7EB;
+    padding: 10px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .browser-dots { display: flex; gap: 6px; }
+  .browser-dots span {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .browser-dots span:nth-child(1) { background: #EF4444; }
+  .browser-dots span:nth-child(2) { background: #F59E0B; }
+  .browser-dots span:nth-child(3) { background: #10B981; }
+  .browser-url {
+    flex: 1;
+    background: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: #374151;
+    font-family: monospace;
+  }
+
+  /* App frame */
+  .app-frame { display: flex; min-height: 420px; }
+  .app-sidebar {
+    width: 64px;
+    background: var(--primary-dark);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 16px 0; gap: 4px;
+    flex-shrink: 0;
+  }
+  .app-sidebar-logo {
+    width: 36px; height: 36px;
+    background: white;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; margin-bottom: 16px;
+  }
+  .app-nav-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; gap: 2px;
+    font-size: 16px;
+    color: rgba(255,255,255,0.5);
+    transition: all 0.15s;
+  }
+  .app-nav-icon.active {
+    background: rgba(255,255,255,0.15);
+    color: white;
+  }
+  .app-nav-icon span { font-size: 9px; font-weight: 600; letter-spacing: 0.3px; }
+  .app-content { flex: 1; background: var(--surface); overflow: hidden; }
+  .app-topbar {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .app-topbar-title { font-size: 16px; font-weight: 700; color: var(--primary-dark); }
+  .live-badge {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 600;
+    color: var(--success);
+    background: var(--success-light);
+    padding: 3px 10px; border-radius: 20px;
+  }
+  .live-dot {
+    width: 6px; height: 6px;
+    background: var(--success);
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+  .app-body { padding: 16px 20px; }
+
+  /* KPI cards */
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .kpi-card {
+    background: white;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.blue { border-left: 3px solid var(--primary); }
+  .kpi-card.green { border-left: 3px solid var(--success); }
+  .kpi-card.orange { border-left: 3px solid #F59E0B; }
+  .kpi-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 4px; }
+  .kpi-value { font-size: 26px; font-weight: 800; }
+  .kpi-card.blue .kpi-value { color: var(--primary); }
+  .kpi-card.green .kpi-value { color: var(--success); }
+  .kpi-card.orange .kpi-value { color: #D97706; }
+
+  /* Table */
+  .mock-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .mock-table th {
+    text-align: left; padding: 8px 10px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
+    color: var(--text-muted); background: #F8FAFF;
+    border-bottom: 1px solid var(--border);
+  }
+  .mock-table td { padding: 9px 10px; border-bottom: 1px solid #F0F4FF; vertical-align: middle; }
+  .mock-table tr:last-child td { border-bottom: none; }
+  .mock-table tr.risk-row { background: #FFF7ED; }
+  .mock-table tr.risk-row td { border-bottom-color: #FEE2BF; }
+
+  /* Badge */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 20px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .badge-blue { background: var(--primary-light); color: var(--primary); }
+  .badge-green { background: var(--success-light); color: var(--success); }
+  .badge-orange { background: #FEF3C7; color: #B45309; }
+  .badge-red { background: var(--danger-light); color: var(--danger); }
+  .badge-grey { background: #F3F4F6; color: #6B7280; }
+  .badge-pulse { animation: badge-pulse 2s infinite; }
+  @keyframes badge-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(186,26,26,0.4); }
+    50% { box-shadow: 0 0 0 4px rgba(186,26,26,0); }
+  }
+
+  /* Progress bar */
+  .progress-wrap { display: flex; align-items: center; gap: 8px; }
+  .progress-bar { flex: 1; height: 6px; background: #E5E7EB; border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; }
+  .progress-fill.blue { background: var(--primary); }
+  .progress-fill.green { background: var(--success); }
+  .progress-fill.orange { background: #F59E0B; }
+  .progress-pct { font-size: 11px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+  .avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: white;
+    flex-shrink: 0;
+  }
+  .avatar-blue { background: var(--primary); }
+  .avatar-green { background: var(--success); }
+  .avatar-purple { background: #7C3AED; }
+  .avatar-red { background: #DC2626; }
+
+  /* Button */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer; border: none;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-outline { background: white; color: var(--primary); border: 1px solid var(--primary); }
+  .btn-sm { padding: 3px 8px; font-size: 11px; }
+  .btn-danger { background: var(--danger); color: white; }
+
+  /* Steps */
+  .steps { margin: 24px 0; }
+  .step {
+    display: flex; gap: 16px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .step::before {
+    content: '';
+    position: absolute;
+    left: 19px; top: 40px;
+    width: 2px; height: calc(100% - 20px);
+    background: var(--primary-light);
+  }
+  .step:last-child::before { display: none; }
+  .step-num {
+    width: 40px; height: 40px;
+    background: var(--primary);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 800;
+    flex-shrink: 0;
+    position: relative; z-index: 1;
+  }
+  .step-content { padding-top: 8px; flex: 1; }
+  .step-title { font-size: 16px; font-weight: 700; color: var(--primary-dark); margin-bottom: 6px; }
+  .step-desc { font-size: 14px; color: var(--text); line-height: 1.65; }
+  .step-detail {
+    margin-top: 8px;
+    padding: 10px 14px;
+    background: var(--surface-2);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* Callout */
+  .callout {
+    display: flex; gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    margin: 20px 0;
+    font-size: 14px; line-height: 1.6;
+  }
+  .callout-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .callout-tip { background: var(--primary-light); border-left: 4px solid var(--primary); }
+  .callout-tip .callout-icon { color: var(--primary); }
+  .callout-warning { background: var(--warning-light); border-left: 4px solid #F59E0B; }
+  .callout-warning .callout-icon { color: #B45309; }
+  .callout-danger { background: var(--danger-light); border-left: 4px solid var(--danger); }
+  .callout-danger .callout-icon { color: var(--danger); }
+  .callout-success { background: var(--success-light); border-left: 4px solid var(--success); }
+  .callout-success .callout-icon { color: var(--success); }
+
+  /* Modal */
+  .modal-overlay {
+    background: rgba(0,0,0,0.3);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    min-height: 300px;
+  }
+  .modal {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    width: 360px;
+    overflow: hidden;
+  }
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-size: 15px; font-weight: 700; }
+  .modal-close { color: var(--text-muted); font-size: 16px; cursor: pointer; }
+  .modal-body { padding: 16px 20px; }
+  .modal-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 8px;
+  }
+  .form-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 6px; margin-top: 12px; }
+  .radio-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    cursor: pointer; font-size: 13px; font-weight: 500;
+  }
+  .radio-card.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); font-weight: 600; }
+  .radio-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+  }
+  .radio-card.selected .radio-dot { border-color: var(--primary); background: var(--primary); }
+  .textarea-mock {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+    background: #FAFBFF;
+    min-height: 60px;
+    margin-top: 6px;
+  }
+  .char-counter { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: 4px; }
+
+  /* Drawer */
+  .drawer-wrap { display: flex; min-height: 380px; position: relative; }
+  .drawer-main { flex: 1; background: var(--surface); }
+  .drawer {
+    width: 360px;
+    background: white;
+    border-left: 1px solid var(--border);
+    padding: 20px;
+    flex-shrink: 0;
+  }
+  .drawer-title-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .drawer-title { font-size: 16px; font-weight: 700; }
+  .history-item {
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .history-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .history-text { color: var(--text-muted); }
+
+  /* Alert banner */
+  .alert-banner {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px; font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .alert-banner.risk { background: var(--danger-light); color: var(--danger); border: 1px solid #FFBBB8; }
+  .alert-banner.info { background: var(--primary-light); color: var(--primary); border: 1px solid #BAC8F3; }
+  .alert-banner.tertiary { background: var(--tertiary-light); color: var(--tertiary); border: 1px solid #F9BDA5; }
+
+  /* Toast */
+  .toast {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px; font-weight: 600;
+    color: white;
+    box-shadow: var(--shadow-lg);
+  }
+  .toast-success { background: var(--success); }
+  .toast-info { background: var(--primary); }
+
+  /* Divider */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+  }
+  h3 { font-size: 18px; font-weight: 700; color: var(--primary-dark); margin: 28px 0 12px; }
+  h4 { font-size: 14px; font-weight: 700; color: var(--text); margin: 16px 0 8px; }
+  p { font-size: 14px; color: var(--text); margin-bottom: 12px; line-height: 1.7; }
+  ul, ol { padding-left: 20px; margin-bottom: 12px; }
+  li { font-size: 14px; color: var(--text); margin-bottom: 6px; line-height: 1.65; }
+  code {
+    font-family: 'Fira Code', 'Courier New', monospace;
+    background: #F0F4FF;
+    border: 1px solid var(--border);
+    padding: 1px 6px; border-radius: 4px;
+    font-size: 12px; color: var(--primary-dark);
+  }
+  .url-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--primary-dark);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+    font-family: monospace;
+    margin: 8px 0;
+  }
+  .tag-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .tag {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px; font-weight: 500;
+  }
+  .quick-ref {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin: 16px 0;
+  }
+  .quick-ref-header {
+    background: var(--primary);
+    color: white;
+    padding: 10px 16px;
+    font-size: 13px; font-weight: 700;
+  }
+  .quick-ref-body { padding: 0; }
+  .quick-ref-row {
+    display: flex; align-items: center;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    gap: 12px;
+  }
+  .quick-ref-row:last-child { border-bottom: none; }
+  .quick-ref-icon { font-size: 18px; width: 28px; text-align: center; flex-shrink: 0; }
+  .quick-ref-label { font-weight: 600; color: var(--primary-dark); min-width: 130px; }
+  .quick-ref-val { color: var(--text-muted); font-family: monospace; font-size: 12px; }
+
+  /* Livreur état */
+  .livreur-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px;
+    border-bottom: 1px solid #F0F4FF;
+  }
+  .livreur-info { display: flex; align-items: center; gap: 10px; }
+  .livreur-name { font-size: 13px; font-weight: 600; }
+  .livreur-sub { font-size: 11px; color: var(--text-muted); }
+
+  /* Chips */
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chip {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+  }
+  .chip-all { background: var(--primary); color: white; }
+  .chip-inactive { background: white; color: var(--text-muted); border-color: var(--border); }
+
+  /* Footer */
+  .footer {
+    background: var(--primary-dark);
+    color: rgba(255,255,255,0.7);
+    padding: 32px 56px;
+    font-size: 13px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 48px;
+  }
+  .footer strong { color: white; }
+
+  @media print {
+    .sidebar { display: none; }
+    .layout { grid-template-columns: 1fr; }
+    .section { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     COVER
+     ═══════════════════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-logo">
+    <div class="cover-logo-icon">📦</div>
+    <span class="cover-logo-text">DocuPost</span>
+  </div>
+  <div class="cover-badge">Guide officiel · Version 1.0</div>
+  <h1>Guide <span>Superviseur</span><br>DocuPost</h1>
+  <p class="cover-subtitle">Tout ce qu'il vous faut pour piloter vos tournées, communiquer avec vos livreurs et gérer votre journée — pas à pas.</p>
+  <div class="cover-meta">
+    <div><strong>Public cible</strong>Superviseurs logistiques</div>
+    <div><strong>Version produit</strong>MVP 1.0 — Avril 2026</div>
+    <div><strong>Mis à jour</strong>26 avril 2026</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     LAYOUT
+     ═══════════════════════════════════════════════════════════ -->
+<div class="layout">
+
+<!-- ─── SIDEBAR ─── -->
+<nav class="sidebar">
+  <div class="sidebar-title">Sommaire</div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Démarrage</div>
+    <a class="nav-item active" href="#connexion">
+      <span class="nav-icon">🔐</span> Connexion &amp; navigation
+    </a>
+    <a class="nav-item" href="#interface">
+      <span class="nav-icon">🗺</span> Présentation de l'interface
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Tâches quotidiennes</div>
+    <a class="nav-item" href="#preparation">
+      <span class="nav-icon">🌅</span> Préparer sa journée
+      <span class="nav-num">1</span>
+    </a>
+    <a class="nav-item" href="#tableau-bord">
+      <span class="nav-icon">📊</span> Tableau de bord
+      <span class="nav-num">2</span>
+    </a>
+    <a class="nav-item" href="#alertes">
+      <span class="nav-icon">⚠️</span> Gérer les alertes
+      <span class="nav-num">3</span>
+    </a>
+    <a class="nav-item" href="#detail-tournee">
+      <span class="nav-icon">🔍</span> Détail d'une tournée
+      <span class="nav-num">4</span>
+    </a>
+    <a class="nav-item" href="#instruction">
+      <span class="nav-icon">📨</span> Envoyer une instruction
+      <span class="nav-num">5</span>
+    </a>
+    <a class="nav-item" href="#livreurs">
+      <span class="nav-icon">👥</span> État des livreurs
+      <span class="nav-num">6</span>
+    </a>
+    <a class="nav-item" href="#broadcast">
+      <span class="nav-icon">📢</span> Broadcast urgent
+      <span class="nav-num">7</span>
+    </a>
+    <a class="nav-item" href="#fin-journee">
+      <span class="nav-icon">🌙</span> Fin de journée
+      <span class="nav-num">8</span>
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Référence rapide</div>
+    <a class="nav-item" href="#etats">
+      <span class="nav-icon">🎨</span> Couleurs &amp; états
+    </a>
+    <a class="nav-item" href="#aide">
+      <span class="nav-icon">🆘</span> Aide &amp; support
+    </a>
+  </div>
+</nav>
+
+<!-- ─── MAIN CONTENT ─── -->
+<main class="main">
+
+<!-- ═══════ 0 — CONNEXION ═══════ -->
+<section class="section" id="connexion">
+  <div class="section-header">
+    <div class="section-num">🔐</div>
+    <div>
+      <div class="section-title">Connexion &amp; accès</div>
+      <div class="section-subtitle">Comment accéder à DocuPost depuis votre navigateur</div>
+    </div>
+  </div>
+
+  <p>DocuPost fonctionne <strong>entièrement dans votre navigateur web</strong>. Il n'y a rien à installer. Ouvrez simplement Chrome, Firefox ou Edge et saisissez l'adresse ci-dessous :</p>
+
+  <div class="url-chip">🌐 https://frontend-supervision-llb4mq4zha-ew.a.run.app</div>
+
+  <div class="callout callout-tip">
+    <span class="callout-icon">💡</span>
+    <div><strong>Astuce :</strong> Ajoutez cette adresse à vos favoris pour y accéder en un clic chaque matin.</div>
+  </div>
+
+  <h3>Authentification SSO Docaposte</h3>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Saisissez vos identifiants Docaposte</div>
+        <div class="step-desc">Utilisez votre adresse e-mail professionnelle et le mot de passe de votre compte Docaposte (les mêmes que pour Outlook, Intranet…).</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Validation en deux étapes (si demandée)</div>
+        <div class="step-desc">Si votre organisation l'exige, validez via votre application d'authentification (Microsoft Authenticator ou équivalent).</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">Vous êtes connecté — le tableau de bord s'affiche</div>
+        <div class="step-desc">Vous arrivez directement sur <strong>le tableau de bord de supervision</strong>. Si vous voyez une page blanche, appuyez sur F5 pour actualiser.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout callout-warning">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>Important :</strong> DocuPost ne fonctionne qu'avec le rôle <strong>SUPERVISEUR</strong>. Si vous voyez un message « Accès refusé (403) », contactez votre DSI pour vérifier vos droits.</div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════ PRÉSENTATION INTERFACE ═══════ -->
+<section class="section" id="interface">
+  <div class="section-header">
+    <div class="section-num">🗺</div>
+    <div>
+      <div class="section-title">Présentation de l'interface</div>
+      <div class="section-subtitle">Les zones clés de l'application</div>
+    </div>
+  </div>
+
+  <div class="screen-wrap">
+    <div class="screen-label">Vue générale de l'application</div>
+    <div class="screen">
+      <div class="browser-bar">
+        <div class="browser-dots"><span></span><span></span><span></span></div>
+        <div class="browser-url">https://frontend-supervision-llb4mq4zha-ew.a.run.app/supervision</div>
+      </div>
+      <div class="app-frame">
+        <div class="app-sidebar">
+          <div class="app-sidebar-logo">📦</div>
+          <div class="app-nav-icon active"><span style="font-size:18px">📊</span><span>Bord</span></div>
+          <div class="app-nav-icon"><span style="font-size:18px">🌅</span><span>Prép.</span></div>
+          <div class="app-nav-icon"><span style="font-size:18px">👥</span><span>Livreurs</span></div>
+          <div class="app-nav-icon"><span style="font-size:18px">📢</span><span>Broadcast</span></div>
+          <div style="margin-top:auto;">
+            <div class="app-nav-icon"><span style="font-size:18px">🆘</span><span>Aide</span></div>
+            <div class="app-nav-icon"><span style="font-size:18px">🚪</span><span>Sortie</span></div>
+          </div>
+        </div>
+        <div class="app-content">
+          <div class="app-topbar">
+            <div class="app-topbar-title">Tableau de bord</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="live-badge"><div class="live-dot"></div>LIVE — il y a 5s</div>
+              <div style="font-size:20px;">🔔</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text-muted);">
+                <div class="avatar avatar-blue" style="width:30px;height:30px;font-size:12px;">LR</div>
+                Laurent R.
+              </div>
+            </div>
+          </div>
+          <div class="app-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;">
+              <div style="text-align:center;padding:4px;background:var(--primary-light);border-radius:8px;">
+                <div style="font-size:10px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:1px;">① Barre de navigation</div>
+              </div>
+              <div style="text-align:center;padding:4px;background:#FEF3C7;border-radius:8px;">
+                <div style="font-size:10px;font-weight:700;color:#B45309;text-transform:uppercase;letter-spacing:1px;">② Barre du haut</div>
+              </div>
+              <div style="text-align:center;padding:4px;background:var(--success-light);border-radius:8px;">
+                <div style="font-size:10px;font-weight:700;color:var(--success);text-transform:uppercase;letter-spacing:1px;">③ Indicateur LIVE</div>
+              </div>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi-card blue"><div class="kpi-label">④ Cartes KPI</div><div class="kpi-value" style="font-size:20px;">8</div><div style="font-size:11px;color:var(--text-muted);">Actives</div></div>
+              <div class="kpi-card green"><div class="kpi-label">Clôturées</div><div class="kpi-value" style="font-size:20px;">2</div></div>
+              <div class="kpi-card orange"><div class="kpi-label">À risque</div><div class="kpi-value" style="font-size:20px;">1</div></div>
+            </div>
+            <div style="font-size:11px;text-align:center;color:var(--text-muted);margin-top:4px;">⑤ Tableau des tournées (voir section suivante)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Les 5 zones de l'interface</h3>
+  <div class="quick-ref">
+    <div class="quick-ref-header">Zones de l'interface DocuPost</div>
+    <div class="quick-ref-body">
+      <div class="quick-ref-row"><div class="quick-ref-icon">①</div><div class="quick-ref-label">Barre de navigation</div><div>Accès aux 4 sections principales : Tableau de bord · Préparation · Livreurs · Broadcast</div></div>
+      <div class="quick-ref-row"><div class="quick-ref-icon">②</div><div class="quick-ref-label">Barre du haut</div><div>Titre de la page courante + notification + votre profil</div></div>
+      <div class="quick-ref-row"><div class="quick-ref-icon">③</div><div class="quick-ref-label">Indicateur LIVE</div><div>Vert pulsant = données à jour. Rouge = déconnecté, données figées</div></div>
+      <div class="quick-ref-row"><div class="quick-ref-icon">④</div><div class="quick-ref-label">Cartes KPI</div><div>Résumé instantané : combien de tournées actives / clôturées / à risque</div></div>
+      <div class="quick-ref-row"><div class="quick-ref-icon">⑤</div><div class="quick-ref-label">Zone de contenu</div><div>Tableau ou détail selon la page sélectionnée</div></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════ 1 — PRÉPARER SA JOURNÉE ═══════ -->
+<section class="section" id="preparation">
+  <div class="section-header">
+    <div class="section-num">1</div>
+    <div>
+      <div class="section-title">Préparer sa journée — Plan du jour</div>
+      <div class="section-subtitle">Affecter les tournées aux livreurs avant le départ · Écran W-04</div>
+    </div>
+  </div>
+
+  <p>Chaque matin, avant que les livreurs prennent la route, vous devez <strong>affecter chaque tournée à un livreur</strong> puis la <strong>lancer</strong>. C'est dans le menu <strong>Préparation</strong> que cela se passe.</p>
+
+  <div class="callout callout-tip">
+    <span class="callout-icon">⏰</span>
+    <div><strong>Quand le faire ?</strong> Idéalement entre 7h et 8h30, avant le départ des livreurs. Un bandeau orange s'affiche automatiquement si des tournées restent non affectées.</div>
+  </div>
+
+  <h3>Comment accéder au Plan du jour</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Cliquez sur l'icône 🌅 « Préparation » dans la barre de gauche</div>
+        <div class="step-desc">Vous arrivez sur la page Plan du jour.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen-wrap">
+    <div class="screen-label">Écran W-04 — Plan du jour</div>
+    <div class="screen">
+      <div class="browser-bar">
+        <div class="browser-dots"><span></span><span></span><span></span></div>
+        <div class="browser-url">…/preparation</div>
+      </div>
+      <div class="app-frame">
+        <div class="app-sidebar">
+          <div class="app-sidebar-logo">📦</div>
+          <div class="app-nav-icon"><span style="font-size:18px">📊</span><span>Bord</span></div>
+          <div class="app-nav-icon active"><span style="font-size:18px">🌅</span><span>Prép.</span></div>
+          <div class="app-nav-icon"><span style="font-size:18px">👥</span><span>Livreurs</span></div>
+          <div class="app-nav-icon"><span style="font-size:18px">📢</span><span>Broadcast</span></div>
+        </div>
+        <div class="app-content">
+          <div class="app-topbar">
+            <div class="app-topbar-title">Plan du jour — Jeudi 26 avril 2026</div>
+          </div>
+          <div class="app-body">
+            <div class="alert-banner tertiary">
+              ⚠️ Il reste <strong>2 tournées non affectées</strong> à un livreur.
+            </div>
+            <div class="chip-row">
+              <div class="chip chip-all">Toutes 8</div>
+              <div class="chip chip-inactive">Non affectées 2</div>
+              <div class="chip chip-inactive">Affectées 4</div>
+              <div class="chip chip-inactive">Lancées 2</div>
+            </div>
+            <table class="mock-table" style="font-size:11px;">
+              <thead><tr>
+                <th>Code TMS</th><th>Colis</th><th>Zones</th><th>Statut</th><th>Livreur</th><th>Actions</th>
+              </tr></thead>
+              <tbody>
+                <tr class="risk-row">
+                  <td><strong>T-105</strong></td><td>42</td><td>75012 · 75013</td>
+                  <td><span class="badge badge-red">Non affectée</span></td>
+                  <td style="color:var(--text-muted);font-style:italic;">—</td>
+                  <td><button class="btn btn-primary btn-sm">Affecter</button></td>
+                </tr>
+                <tr class="risk-row">
+                  <td><strong>T-106</strong></td><td>38</td><td>75014</td>
+                  <td><span class="badge badge-red">Non affectée</span></td>
+                  <td style="color:var(--text-muted);font-style:italic;">—</td>
+                  <td><button class="btn btn-primary btn-sm">Affecter</button></td>
+                </tr>
+                <tr>
+                  <td><strong>T-107</strong></td><td>55</td><td>75015 · 75016</td>
+                  <td><span class="badge badge-blue">Affectée</span></td>
+                  <td>P. Morel</td>
+                  <td><button class="btn btn-outline btn-sm">Lancer →</button></td>
+                </tr>
+                <tr style="opacity:0.6;">
+                  <td><strong>T-101</strong></td><td>61</td><td>75001 · 75004</td>
+                  <td><span class="badge badge-green">Lancée</span></td>
+                  <td>M. Leroy</td>
+                  <td><button class="btn btn-outline btn-sm" style="opacity:0.5;">Détail</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Affecter une tournée à un livreur</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Repérez les lignes en surbrillance orange</div>
+        <div class="step-desc">Ces tournées portent le badge rouge <span class="badge badge-red" style="font-size:11px;">Non affectée</span>. Elles n'ont aucun livreur attribué — c'est votre priorité du matin.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Cliquez sur « Affecter »</div>
+        <div class="step-desc">Un panneau s'ouvre à droite. Vous y voyez : la composition de la tournée (colis, poids, zones), les contraintes (horaires, livraisons fragiles), et deux listes déroulantes.</div>
+        <div class="step-detail">
+          <strong>Sélecteur Livreur :</strong> liste des livreurs disponibles (mention « Disponible » ou « En service »)<br>
+          <strong>Sélecteur Véhicule :</strong> liste des véhicules + recommandation si la tournée dépasse la capacité standard
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">Choisissez le livreur et le véhicule, puis cliquez « Valider l'affectation »</div>
+        <div class="step-desc">La ligne passe au badge bleu <span class="badge badge-blue" style="font-size:11px;">Affectée</span>. Le compteur en haut se met à jour immédiatement.</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Lancer une tournée</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Sur une ligne « Affectée », cliquez « Lancer → »</div>
+        <div class="step-desc">Une fenêtre de confirmation s'affiche : <em>« Lancer T-107 pour P. Morel ? Cette action est irréversible. »</em></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Confirmez</div>
+        <div class="step-desc">La ligne passe au badge vert <span class="badge badge-green" style="font-size:11px;">Lancée</span>, s'assombrit légèrement et passe en bas du tableau. Le livreur reçoit une notification sur son téléphone.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout callout-warning">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>Le bouton « Lancer toutes les tournées »</strong> reste grisé tant qu'il reste des tournées non affectées. Affectez-les toutes d'abord.</div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════ 2 — TABLEAU DE BORD ═══════ -->
+<section class="section" id="tableau-bord">
+  <div class="section-header">
+    <div class="section-num">2</div>
+    <div>
+      <div class="section-title">Surveiller les tournées en temps réel</div>
+      <div class="section-subtitle">Le tableau de bord — votre vue principale toute la journée · Écran W-01</div>
+    </div>
+  </div>
+
+  <p>Une fois les tournées lancées, revenez sur le <strong>Tableau de bord</strong> (icône 📊 dans la barre de gauche). C'est votre cockpit principal : toutes les tournées actives y sont listées et se mettent à jour en temps réel sans que vous n'ayez à appuyer sur Actualiser.</p>
+
+  <div class="screen-wrap">
+    <div class="screen-label">Écran W-01 — Tableau de bord en temps réel</div>
+    <div class="screen">
+      <div class="browser-bar">
+        <div class="browser-dots"><span></span><span></span><span></span></div>
+        <div class="browser-url">…/supervision</div>
+      </div>
+      <div class="app-frame">
+        <div class="app-sidebar">
+          <div class="app-sidebar-logo">📦</div>
+          <div class="app-nav-icon active"><span style="font-size:18px">📊</span><span>Bord</span></div>
+          <div class="app-nav-icon"><span style="font-size:18px">🌅</span><span>Prép.</span></div>
+          <div class="app-nav-icon"><span style="font-size:18px">👥</span><span>Livreurs</span></div>
+          <div class="app-nav-icon"><span style="font-size:18px">📢</span><span>Broadcast</span></div>
+        </div>
+        <div class="app-content">
+          <div class="app-topbar">
+            <div class="app-topbar-title">Tableau de bord</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="live-badge"><div class="live-dot"></div>LIVE — il y a 3s</div>
+              <div style="font-size:13px;color:var(--text-muted)">🔔 🔊</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;">
+                <div class="avatar avatar-blue" style="width:28px;height:28px;font-size:11px;">LR</div>
+                Laurent R.
+              </div>
+            </div>
+          </div>
+          <div class="app-body">
+            <div class="kpi-grid">
+              <div class="kpi-card blue"><div class="kpi-label">Actives</div><div class="kpi-value">8</div></div>
+              <div class="kpi-card green"><div class="kpi-label">Clôturées</div><div class="kpi-value">2</div></div>
+              <div class="kpi-card orange"><div class="kpi-label">À risque</div><div class="kpi-value">1</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+              <input type="text" placeholder="🔍 Rechercher un livreur…" style="border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:11px;flex:1;">
+              <div class="chip chip-all" style="font-size:11px;">Toutes</div>
+              <div class="chip chip-inactive" style="font-size:11px;">En cours</div>
+              <div class="chip chip-inactive" style="font-size:11px;">À risque</div>
+              <div class="chip chip-inactive" style="font-size:11px;">Clôturées</div>
+            </div>
+            <table class="mock-table" style="font-size:11px;">
+              <thead><tr><th>Livreur</th><th>Tournée</th><th>Avancement</th><th>Statut</th><th>Activité</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr class="risk-row">
+                  <td><div style="display:flex;align-items:center;gap:6px;"><div class="avatar avatar-red" style="width:24px;height:24px;font-size:10px;">PM</div><strong>P. Morel</strong></div></td>
+                  <td>T-107</td>
+                  <td><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill orange" style="width:35%"></div></div><span class="progress-pct">18/55 · 35%</span></div></td>
+                  <td><span class="badge badge-red badge-pulse">⚠ À risque</span></td>
+                  <td style="color:var(--text-muted)">Il y a 25min</td>
+                  <td><button class="btn btn-primary btn-sm">Voir</button></td>
+                </tr>
+                <tr>
+                  <td><div style="display:flex;align-items:center;gap:6px;"><div class="avatar avatar-blue" style="width:24px;height:24px;font-size:10px;">ML</div>M. Leroy</div></td>
+                  <td>T-101</td>
+                  <td><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill blue" style="width:72%"></div></div><span class="progress-pct">44/61 · 72%</span></div></td>
+                  <td><span class="badge badge-blue">En cours</span></td>
+                  <td style="color:var(--text-muted)">Il y a 4min</td>
+                  <td><button class="btn btn-outline btn-sm">Voir</button></td>
+                </tr>
+                <tr>
+                  <td><div style="display:flex;align-items:center;gap:6px;"><div class="avatar avatar-green" style="width:24px;height:24px;font-size:10px;">SD</div>S. Dupont</div></td>
+                  <td>T-102</td>
+                  <td><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill blue" style="width:58%"></div></div><span class="progress-pct">29/50 · 58%</span></div></td>
+                  <td><span class="badge badge-blue">En cours</span></td>
+                  <td style="color:var(--text-muted)">Il y a 1min</td>
+                  <td><button class="btn btn-outline btn-sm">Voir</button></td>
+                </tr>
+                <tr style="opacity:0.6;">
+                  <td><div style="display:flex;align-items:center;gap:6px;"><div class="avatar avatar-purple" style="width:24px;height:24px;font-size:10px;">AB</div>A. Bernard</div></td>
+                  <td>T-098</td>
+                  <td><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill green" style="width:100%"></div></div><span class="progress-pct">48/48 · 100%</span></div></td>
+                  <td><span class="badge badge-green">Clôturée</span></td>
+                  <td style="color:var(--text-muted)">14h32</td>
+                  <td><button class="btn btn-outline btn-sm">Voir</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Lire le tableau d'un coup d'œil</h3>
+  <div class="quick-ref">
+    <div class="quick-ref-header">Signification des colonnes</div>
+    <div class="quick-ref-body">
+      <div class="quick-ref-row"><div class="quick-ref-icon">👤</div><div class="quick-ref-label">Livreur</div><div>Avatar + nom. La couleur de l'avatar correspond au statut.</div></div>
+      <div class="quick-ref-row"><div class="quick-ref-icon">📋</div><div class="quick-ref-label">Tournée</div><div>Code de la tournée importé depuis le TMS.</div></div>
+      <div class="quick-ref-row"><div class="quick-ref-icon">📊</div><div class="quick-ref-label">Avancement</div><div>Barre de progression + « X colis traités / Y total · Z% »</div></div>
+      <div class="quick-ref-row"><div class="quick-ref-icon">🏷</div><div class="quick-ref-label">Statut</div><div><span class="badge badge-blue" style="font-size:10px;">En cours</span> · <span class="badge badge-red" style="font-size:10px;">⚠ À risque</span> · <span class="badge badge-green" style="font-size:10px;">Clôturée</span></div></div>
+      <div class="quick-ref-row"><div class="quick-ref-icon">⏱</div><div class="quick-ref-label">Activité</div><div>Heure de la dernière action terrain (livraison ou incident déclaré).</div></div>
+    </div>
+  </div>
+
+  <h3>Filtrer les tournées</h3>
+  <p>Utilisez les onglets en haut du tableau pour n'afficher qu'une catégorie :</p>
+  <div class="tag-grid">
+    <div class="tag">🔵 <strong>Toutes</strong> — vue complète</div>
+    <div class="tag">🔵 <strong>En cours</strong> — tournées actives normales</div>
+    <div class="tag">🟠 <strong>À risque</strong> — nécessitent votre attention</div>
+    <div class="tag">🟢 <strong>Clôturées</strong> — journée terminée pour ce livreur</div>
+  </div>
+
+  <div class="callout callout-tip">
+    <span class="callout-icon">🔊</span>
+    <div><strong>Alerte sonore :</strong> L'icône 🔊 dans la barre du haut permet d'activer ou désactiver le son d'alerte lorsqu'une tournée passe en état « À risque ». Si vous êtes dans un bureau ouvert, désactivez-le.</div>
+  </div>
+
+  <div class="callout callout-danger">
+    <span class="callout-icon">📡</span>
+    <div><strong>Bandeau rouge = données figées :</strong> Si l'indicateur LIVE passe au rouge avec le message <em>« Données non actualisées — Reconnexion… »</em>, votre connexion a été interrompue. Les données affichées sont celles du dernier rafraîchissement. Actualisez la page (F5) ou attendez la reconnexion automatique.</div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════ 3 — ALERTES ═══════ -->
+<section class="section" id="alertes">
+  <div class="section-header">
+    <div class="section-num">3</div>
+    <div>
+      <div class="section-title">Gérer les alertes — Tournées à risque</div>
+      <div class="section-subtitle">Comment réagir quand une tournée décroche · US-013</div>
+    </div>
+  </div>
+
+  <p>DocuPost surveille <strong>automatiquement</strong> l'avancement de chaque tournée et calcule si le livreur peut terminer dans les délais contractuels. Dès qu'un écart significatif est détecté, une alerte est déclenchée <strong>en moins de 15 minutes</strong>.</p>
+
+  <h3>Comment se manifeste une alerte ?</h3>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">La ligne du livreur passe en surbrillance orange dans le tableau</div>
+        <div class="step-desc">Un fond orange pâle apparaît sur la ligne. Le badge <span class="badge badge-red badge-pulse" style="font-size:11px;">⚠ À risque</span> clignote doucement. La ligne remonte automatiquement en tête du tableau.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Le compteur « À risque » en haut s'incrémente</div>
+        <div class="step-desc">La carte KPI orange passe de 0 à 1 (ou plus). C'est le chiffre à surveiller en toute heure de la journée.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">Un son discret retentit (si activé)</div>
+        <div class="step-desc">Le son ne se déclenche qu'une seule fois par alerte pour ne pas être intrusif.</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Que faire face à une alerte ?</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Cliquez sur « Voir » en face de la ligne en alerte</div>
+        <div class="step-desc">Vous accédez au détail de la tournée (voir section 4).</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Évaluez la situation : combien de colis restants ? Incidents déclarés ?</div>
+        <div class="step-desc">L'onglet « Incidents » vous indique si le livreur a signalé un problème (adresse introuvable, accès impossible…).</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">Prenez une décision : envoyez une instruction structurée</div>
+        <div class="step-desc">Prioriser un colis urgent, annuler une livraison non critique, reprogrammer pour le lendemain. Voir section 5 pour envoyer une instruction.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <div class="step-title">Suivez la résolution</div>
+        <div class="step-desc">Si la tournée rattrape son retard, le badge revient automatiquement à <span class="badge badge-blue" style="font-size:11px;">En cours</span> et la surbrillance orange disparaît.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout callout-success">
+    <span class="callout-icon">✅</span>
+    <div><strong>Bonne pratique :</strong> Visez à traiter toute alerte en moins de 10 minutes. Plus vous réagissez tôt, plus vous avez de solutions disponibles (reprogrammer est possible, annuler reste en dernier recours).</div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════ 4 — DÉTAIL TOURNÉE ═══════ -->
+<section class="section" id="detail-tournee">
+  <div class="section-header">
+    <div class="section-num">4</div>
+    <div>
+      <div class="section-title">Consulter le détail d'une tournée</div>
+      <div class="section-subtitle">Voir colis par colis et les incidents déclarés · Écran W-02</div>
+    </div>
+  </div>
+
+  <p>Depuis le tableau de bord, cliquez sur <strong>« Voir »</strong> en face de n'importe quelle tournée pour accéder à son détail complet.</p>
+
+  <div class="screen-wrap">
+    <div class="screen-label">Écran W-02 — Détail d'une tournée</div>
+    <div class="screen">
+      <div class="browser-bar">
+        <div class="browser-dots"><span></span><span></span><span></span></div>
+        <div class="browser-url">…/supervision/tournee/T-107</div>
+      </div>
+      <div class="app-frame" style="min-height:380px;">
+        <div class="app-sidebar">
+          <div class="app-sidebar-logo">📦</div>
+          <div class="app-nav-icon active"><span style="font-size:18px">📊</span><span>Bord</span></div>
+          <div class="app-nav-icon"><span style="font-size:18px">🌅</span><span>Prép.</span></div>
+          <div class="app-nav-icon"><span style="font-size:18px">👥</span><span>Livreurs</span></div>
+          <div class="app-nav-icon"><span style="font-size:18px">📢</span><span>Broadcast</span></div>
+        </div>
+        <div class="app-content">
+          <div class="app-topbar">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:13px;color:var(--text-muted);cursor:pointer;">← Tableau de bord</span>
+              <span style="color:var(--border)">|</span>
+              <div class="app-topbar-title">Tournée T-107 — P. Morel</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-outline btn-sm">📞 Contacter</button>
+              <button class="btn btn-outline btn-sm">📄 Exporter</button>
+            </div>
+          </div>
+          <div class="app-body">
+            <div class="alert-banner risk" style="justify-content:space-between;">
+              <div>⚠ <strong>À RISQUE</strong> · 18 / 55 colis livrés · Retard estimé : <strong>45 min</strong> · Avancement 35%</div>
+              <div>Dernière activité il y a <strong>25 min</strong></div>
+            </div>
+            <!-- Onglets -->
+            <div style="display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:12px;">
+              <div style="padding:8px 16px;font-size:12px;font-weight:700;color:var(--primary);border-bottom:2px solid var(--primary);margin-bottom:-2px;">📋 Liste colis</div>
+              <div style="padding:8px 16px;font-size:12px;font-weight:600;color:var(--text-muted);">⚠ Incidents · <span style="background:var(--danger-light);color:var(--danger);padding:1px 6px;border-radius:10px;font-size:10px;">2</span></div>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:10px;">
+              <div class="chip chip-all" style="font-size:10px;">Tous 55</div>
+              <div class="chip chip-inactive" style="font-size:10px;">À livrer 37</div>
+              <div class="chip chip-inactive" style="font-size:10px;">Livrés 16</div>
+              <div class="chip chip-inactive" style="font-size:10px;">Échecs 2</div>
+            </div>
+            <table class="mock-table" style="font-size:11px;">
+              <thead><tr><th>ID Colis</th><th>Destinataire &amp; Adresse</th><th>Statut</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>#00312</td><td><strong>J. Martin</strong><br><span style="color:var(--text-muted);">25 Rue Victor Hugo</span></td>
+                  <td><span class="badge badge-blue">À livrer</span></td>
+                  <td><button class="btn btn-primary btn-sm">📨 Instruction</button></td>
+                </tr>
+                <tr>
+                  <td>#00289</td><td><strong>L. Petit</strong><br><span style="color:var(--text-muted);">4 Av. de la Gare</span></td>
+                  <td><span class="badge badge-green">✓ Livré 10h14</span></td>
+                  <td style="color:var(--text-muted);font-size:11px;">—</td>
+                </tr>
+                <tr>
+                  <td>#00341</td><td><strong>F. Durand</strong><br><span style="color:var(--text-muted);">12 Bd Voltaire</span></td>
+                  <td><span class="badge badge-red">✗ Absent</span></td>
+                  <td><button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger);">Relancer</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Comprendre les onglets</h3>
+  <div class="quick-ref">
+    <div class="quick-ref-header">Onglets de l'écran de détail</div>
+    <div class="quick-ref-body">
+      <div class="quick-ref-row">
+        <div class="quick-ref-icon">📋</div>
+        <div class="quick-ref-label">Liste colis</div>
+        <div>Tous les colis de la tournée avec leur statut actuel. Filtrez par état (À livrer / Livrés / Échecs). Les colis « À livrer » ont un bouton Instruction actif.</div>
+      </div>
+      <div class="quick-ref-row">
+        <div class="quick-ref-icon">⚠</div>
+        <div class="quick-ref-label">Incidents (N)</div>
+        <div>Le chiffre rouge indique combien d'incidents ont été déclarés. Chaque incident montre : motif normalisé, horodatage, note laissée par le livreur.</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Lire les statuts des colis</h3>
+  <div class="tag-grid">
+    <div class="tag"><span class="badge badge-blue" style="font-size:11px;">À livrer</span> Colis en attente de traitement</div>
+    <div class="tag"><span class="badge badge-green" style="font-size:11px;">✓ Livré</span> Livraison confirmée avec horodatage</div>
+    <div class="tag"><span class="badge badge-red" style="font-size:11px;">✗ Échec</span> Non-livraison + motif (absent, accès impossible…)</div>
+  </div>
+
+  <div class="callout callout-tip">
+    <span class="callout-icon">💡</span>
+    <div><strong>Tournée clôturée :</strong> Tous les boutons d'action sont automatiquement désactivés. Vous pouvez consulter l'historique mais plus envoyer d'instruction.</div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════ 5 — INSTRUCTION ═══════ -->
+<section class="section" id="instruction">
+  <div class="section-header">
+    <div class="section-num">5</div>
+    <div>
+      <div class="section-title">Envoyer une instruction à un livreur</div>
+      <div class="section-subtitle">Prioriser, annuler ou reprogrammer un colis · Écran W-03</div>
+    </div>
+  </div>
+
+  <p>Depuis le détail d'une tournée, vous pouvez envoyer une <strong>instruction structurée</strong> directement sur le téléphone du livreur — sans appel téléphonique, avec une trace complète de la décision.</p>
+
+  <div class="screen-wrap">
+    <div class="screen-label">Écran W-03 — Panneau d'envoi d'une instruction</div>
+    <div class="screen">
+      <div class="browser-bar">
+        <div class="browser-dots"><span></span><span></span><span></span></div>
+        <div class="browser-url">…/supervision/tournee/T-107</div>
+      </div>
+      <div class="modal-overlay">
+        <div class="modal">
+          <div class="modal-header">
+            <div class="modal-title">📨 Envoyer une instruction</div>
+            <div class="modal-close">✕</div>
+          </div>
+          <div class="modal-body">
+            <div style="background:var(--surface-2);border-radius:8px;padding:10px;font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+              📦 Colis <strong>#00312</strong> — 25 Rue Victor Hugo, J. Martin
+            </div>
+            <div class="form-label">Type d'instruction <span style="color:var(--danger)">*</span></div>
+            <div class="radio-card selected">
+              <div class="radio-dot"></div>
+              ⭐ Prioriser ce colis
+            </div>
+            <div class="radio-card">
+              <div class="radio-dot"></div>
+              ✗ Annuler la livraison
+            </div>
+            <div class="radio-card">
+              <div class="radio-dot"></div>
+              📅 Reprogrammer
+            </div>
+            <div class="form-label">Message complémentaire (optionnel)</div>
+            <div class="textarea-mock">Livrer en priorité avant 14h, destinataire confirmé présent.</div>
+            <div class="char-counter">52 / 200</div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline">Annuler</button>
+            <button class="btn btn-primary">Envoyer →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Comment envoyer une instruction — pas à pas</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Dans la liste des colis, trouvez le colis concerné</div>
+        <div class="step-desc">Le bouton « Instruction » n'apparaît que pour les colis au statut <span class="badge badge-blue" style="font-size:11px;">À livrer</span> sur une tournée active.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Cliquez sur « 📨 Instruction »</div>
+        <div class="step-desc">Le panneau s'ouvre avec le contexte du colis déjà pré-rempli (identifiant + adresse).</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">Sélectionnez le type d'instruction</div>
+        <div class="step-desc">Cliquez sur l'une des trois cartes :</div>
+        <div class="step-detail">
+          <strong>⭐ Prioriser :</strong> le colis doit être traité avant les autres<br>
+          <strong>✗ Annuler :</strong> la livraison ne sera pas effectuée aujourd'hui<br>
+          <strong>📅 Reprogrammer :</strong> sélectionnez une nouvelle date et heure (champs qui apparaissent à la sélection)
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <div class="step-title">Ajoutez un message optionnel (200 caractères max)</div>
+        <div class="step-desc">Ce message s'affiche sur l'application du livreur. Soyez concis et précis. Le compteur sous le champ vous indique combien de caractères il reste.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <div class="step-title">Cliquez sur « Envoyer → »</div>
+        <div class="step-desc">Un toast de confirmation s'affiche en bas : <span class="toast toast-success" style="font-size:12px;padding:6px 12px;">✓ Instruction envoyée à P. Morel</span>. Le livreur reçoit immédiatement une notification push.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout callout-warning">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>Règle à retenir :</strong> Un seul type d'instruction peut être en attente par colis. Si vous tentez d'en envoyer une deuxième alors que la première n'est pas encore traitée, le système vous en avertira.</div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════ 6 — ÉTAT DES LIVREURS ═══════ -->
+<section class="section" id="livreurs">
+  <div class="section-header">
+    <div class="section-num">6</div>
+    <div>
+      <div class="section-title">Voir l'état du jour de vos livreurs</div>
+      <div class="section-subtitle">Qui est en tournée, qui est disponible · Écran W-08</div>
+    </div>
+  </div>
+
+  <p>L'écran <strong>État des livreurs</strong> vous donne une vue synthétique de la situation de chaque membre de votre équipe — sans avoir à croiser plusieurs écrans.</p>
+
+  <div class="screen-wrap">
+    <div class="screen-label">Écran W-08 — État des livreurs</div>
+    <div class="screen">
+      <div class="browser-bar">
+        <div class="browser-dots"><span></span><span></span><span></span></div>
+        <div class="browser-url">…/supervision/livreurs</div>
+      </div>
+      <div class="app-frame">
+        <div class="app-sidebar">
+          <div class="app-sidebar-logo">📦</div>
+          <div class="app-nav-icon"><span style="font-size:18px">📊</span><span>Bord</span></div>
+          <div class="app-nav-icon"><span style="font-size:18px">🌅</span><span>Prép.</span></div>
+          <div class="app-nav-icon active"><span style="font-size:18px">👥</span><span>Livreurs</span></div>
+          <div class="app-nav-icon"><span style="font-size:18px">📢</span><span>Broadcast</span></div>
+        </div>
+        <div class="app-content">
+          <div class="app-topbar">
+            <div class="app-topbar-title">État des livreurs — Aujourd'hui</div>
+            <div style="font-size:12px;color:var(--text-muted);">↺ Actualiser</div>
+          </div>
+          <div class="app-body">
+            <div class="kpi-grid">
+              <div class="kpi-card" style="border-left:3px solid #9CA3AF;">
+                <div class="kpi-label">Sans tournée</div>
+                <div class="kpi-value" style="color:#6B7280;">1</div>
+              </div>
+              <div class="kpi-card blue">
+                <div class="kpi-label">Affectés</div>
+                <div class="kpi-value">4</div>
+              </div>
+              <div class="kpi-card green">
+                <div class="kpi-label">En cours</div>
+                <div class="kpi-value">1</div>
+              </div>
+            </div>
+            <div class="chip-row">
+              <div class="chip chip-all">Tous (6)</div>
+              <div class="chip chip-inactive">Sans tournée</div>
+              <div class="chip chip-inactive">Affectés</div>
+              <div class="chip chip-inactive">En cours</div>
+            </div>
+            <!-- Livreurs -->
+            <div style="background:white;border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+              <div class="livreur-row">
+                <div class="livreur-info">
+                  <div class="avatar avatar-blue">ML</div>
+                  <div><div class="livreur-name">M. Leroy</div><div class="livreur-sub">EN COURS · T-101</div></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="badge badge-green">🟢 En cours</span>
+                  <button class="btn btn-outline btn-sm">Voir tournée</button>
+                </div>
+              </div>
+              <div class="livreur-row">
+                <div class="livreur-info">
+                  <div class="avatar avatar-blue">SD</div>
+                  <div><div class="livreur-name">S. Dupont</div><div class="livreur-sub">AFFECTÉ — T-107</div></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="badge badge-blue">🔵 Affecté</span>
+                  <button class="btn btn-outline btn-sm">Voir préparation</button>
+                </div>
+              </div>
+              <div class="livreur-row">
+                <div class="livreur-info">
+                  <div class="avatar" style="background:#9CA3AF;">PB</div>
+                  <div><div class="livreur-name">P. Bernard</div><div class="livreur-sub">Sans tournée</div></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="badge badge-grey">⚪ Sans tournée</span>
+                  <button class="btn btn-primary btn-sm">Affecter une tournée</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Les 3 états possibles d'un livreur</h3>
+  <div class="quick-ref">
+    <div class="quick-ref-header">États des livreurs</div>
+    <div class="quick-ref-body">
+      <div class="quick-ref-row">
+        <div class="quick-ref-icon">⚪</div>
+        <div class="quick-ref-label" style="min-width:160px;"><span class="badge badge-grey">Sans tournée</span></div>
+        <div>Livreur disponible, aucune tournée assignée. Cliquez <strong>« Affecter une tournée »</strong> pour l'associer à une tournée non affectée.</div>
+      </div>
+      <div class="quick-ref-row">
+        <div class="quick-ref-icon">🔵</div>
+        <div class="quick-ref-label" style="min-width:160px;"><span class="badge badge-blue">Affecté</span></div>
+        <div>Tournée assignée mais pas encore lancée. Cliquez <strong>« Voir préparation »</strong> pour aller sur l'écran de détail (W-05) et lancer la tournée.</div>
+      </div>
+      <div class="quick-ref-row">
+        <div class="quick-ref-icon">🟢</div>
+        <div class="quick-ref-label" style="min-width:160px;"><span class="badge badge-green">En cours</span></div>
+        <div>Livreur actif sur la route. Cliquez <strong>« Voir tournée »</strong> pour accéder au détail temps réel.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout callout-tip">
+    <span class="callout-icon">💡</span>
+    <div><strong>Tri automatique :</strong> Les livreurs sont toujours affichés dans l'ordre de priorité : En cours → Affectés → Sans tournée. Ceux qui nécessitent une action (sans tournée) sont donc toujours en bas, pour ne pas vous distraire des tournées actives.</div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════ 7 — BROADCAST ═══════ -->
+<section class="section" id="broadcast">
+  <div class="section-header">
+    <div class="section-num">7</div>
+    <div>
+      <div class="section-title">Envoyer un message broadcast urgent</div>
+      <div class="section-subtitle">Informer tous vos livreurs actifs en moins de 3 clics · Écran W-09</div>
+    </div>
+  </div>
+
+  <p>Lorsqu'un incident terrain impacte plusieurs livreurs simultanément (rue barrée, fermeture de dépôt, consigne de sécurité), utilisez le <strong>Broadcast</strong> pour les informer tous en une seule action.</p>
+
+  <div class="callout callout-warning">
+    <span class="callout-icon">📢</span>
+    <div><strong>Le broadcast est unidirectionnel et immuable.</strong> Une fois envoyé, le message ne peut pas être modifié ou supprimé. Les livreurs ne peuvent pas y répondre depuis l'application.</div>
+  </div>
+
+  <div class="screen-wrap">
+    <div class="screen-label">Écran W-09 — Panneau Broadcast (drawer latéral)</div>
+    <div class="screen">
+      <div class="browser-bar">
+        <div class="browser-dots"><span></span><span></span><span></span></div>
+        <div class="browser-url">…/supervision</div>
+      </div>
+      <div class="drawer-wrap">
+        <div class="drawer-main" style="padding:20px;">
+          <div style="opacity:0.4;">
+            <div class="kpi-grid" style="margin-bottom:10px;">
+              <div class="kpi-card blue"><div class="kpi-label">Actives</div><div class="kpi-value">8</div></div>
+              <div class="kpi-card green"><div class="kpi-label">Clôturées</div><div class="kpi-value">2</div></div>
+              <div class="kpi-card orange"><div class="kpi-label">À risque</div><div class="kpi-value">1</div></div>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);text-align:center;padding:20px;">Tableau de bord (en arrière-plan)</div>
+          </div>
+        </div>
+        <div class="drawer">
+          <div class="drawer-title-bar">
+            <div class="drawer-title">📢 Broadcast</div>
+            <div style="color:var(--text-muted);cursor:pointer;font-size:16px;">✕</div>
+          </div>
+          <!-- Type -->
+          <div class="form-label">Type de message <span style="color:var(--danger)">*</span></div>
+          <div class="radio-card selected" style="border-color:var(--danger);background:var(--danger-light);color:var(--danger);">
+            <div class="radio-dot" style="border-color:var(--danger);background:var(--danger);"></div>
+            🚨 Alerte
+          </div>
+          <div class="radio-card"><div class="radio-dot"></div>ℹ️ Info</div>
+          <div class="radio-card"><div class="radio-dot"></div>📋 Consigne</div>
+          <!-- Destinataires -->
+          <div class="form-label">Destinataires <span style="color:var(--danger)">*</span></div>
+          <div class="radio-card selected">
+            <div class="radio-dot"></div>
+            Tous les livreurs actifs
+            <span class="badge badge-blue" style="margin-left:auto;font-size:10px;">8 livreurs</span>
+          </div>
+          <div class="radio-card"><div class="radio-dot"></div>Secteur 1</div>
+          <div class="radio-card"><div class="radio-dot"></div>Secteur 2</div>
+          <!-- Message -->
+          <div class="form-label">Message <span style="color:var(--danger)">*</span></div>
+          <div class="textarea-mock">⚠️ Rue de Rivoli fermée entre Châtelet et Hôtel de Ville — prenez par le quai.</div>
+          <div class="char-counter" style="color:#B45309;">68 / 280</div>
+          <button class="btn btn-danger" style="width:100%;justify-content:center;margin-top:12px;font-size:14px;">🚀 Envoyer à 8 livreurs</button>
+          <!-- Historique -->
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+            <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">Envoyés aujourd'hui (2)</div>
+            <div class="history-item">
+              <div class="history-meta">
+                <span class="badge badge-blue" style="font-size:10px;">ℹ Info</span>
+                <span style="color:var(--text-muted);font-size:11px;">08h47</span>
+                <span style="color:var(--text-muted);font-size:11px;margin-left:auto;">Vu par 7/8 ></span>
+              </div>
+              <div class="history-text">Attention : pesée obligatoire au dépôt avant départ pour les colis +30kg.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Envoyer un broadcast — pas à pas</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Cliquez sur l'icône 📢 « Broadcast » dans la barre de navigation gauche</div>
+        <div class="step-desc">Un panneau latéral s'ouvre depuis la droite, par-dessus le tableau de bord. Vous pouvez le fermer à tout moment avec le bouton ✕ sans perdre votre saisie.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Choisissez le type de message</div>
+        <div class="step-desc">Trois options :</div>
+        <div class="step-detail">
+          <strong>🚨 Alerte</strong> — incident urgent, priorité maximale (badge rouge sur l'appli du livreur)<br>
+          <strong>ℹ️ Info</strong> — information générale non urgente (badge bleu)<br>
+          <strong>📋 Consigne</strong> — instruction opérationnelle (badge vert)
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">Sélectionnez les destinataires</div>
+        <div class="step-desc">Choisissez <strong>« Tous les livreurs actifs »</strong> ou restreignez à un secteur géographique. Le compteur <span class="badge badge-blue" style="font-size:11px;">N livreurs</span> se met à jour en temps réel selon votre sélection.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <div class="step-title">Rédigez votre message (280 caractères max)</div>
+        <div class="step-desc">Le compteur sous le champ vous indique combien de caractères il reste. Il passe à orange au-delà de 250, à rouge à 280 (saisie bloquée).</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <div class="step-title">Cliquez sur « 🚀 Envoyer à N livreurs »</div>
+        <div class="step-desc">Un toast de confirmation s'affiche : <span class="toast toast-success" style="font-size:12px;padding:6px 12px;">✓ Message envoyé à 8 livreurs</span>. Le message apparaît immédiatement dans l'historique en bas du panneau.</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Vérifier les accusés de lecture</h3>
+  <p>Dans l'historique, chaque message affiche <strong>« Vu par N / M livreurs »</strong>. Cliquez sur le <strong>&gt;</strong> pour voir la liste nominative (qui a lu et qui n'a pas encore ouvert le message).</p>
+
+  <div class="callout callout-danger">
+    <span class="callout-icon">🚫</span>
+    <div><strong>Envoi rejeté si aucun livreur actif :</strong> Si vous ciblez un secteur sans aucun livreur EN_COURS, le bouton reste grisé et un message s'affiche : <em>« Aucun livreur actif dans ce secteur »</em>.</div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════ 8 — FIN DE JOURNÉE ═══════ -->
+<section class="section" id="fin-journee">
+  <div class="section-header">
+    <div class="section-num">8</div>
+    <div>
+      <div class="section-title">Clôturer sa journée</div>
+      <div class="section-subtitle">Consulter le bilan et préparer le lendemain</div>
+    </div>
+  </div>
+
+  <p>En fin de journée, le tableau de bord affiche toutes les tournées avec le badge <span class="badge badge-green" style="font-size:11px;">Clôturée</span>. Vous pouvez consulter le bilan de chaque tournée pour préparer l'analyse du lendemain.</p>
+
+  <h3>Consulter le récapitulatif d'une tournée clôturée</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Cliquez sur « Voir » en face d'une tournée clôturée</div>
+        <div class="step-desc">Les données sont consultables en mode lecture seule : liste colis, statuts finaux, incidents.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Cliquez sur « 📄 Exporter le rapport »</div>
+        <div class="step-desc">Un fichier est généré avec le détail complet : taux de livraison, colis en échec et leurs motifs, incidents, instructions envoyées.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout callout-tip">
+    <span class="callout-icon">📊</span>
+    <div><strong>Indicateurs clés à surveiller :</strong><br>
+    • <strong>Taux de livraison</strong> = colis livrés / total colis de la tournée<br>
+    • <strong>Motifs d'échec</strong> = pour identifier les adresses problématiques récurrentes<br>
+    • <strong>Nombre d'instructions envoyées</strong> = indicateur de pilotage actif</div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════ ÉTATS & COULEURS ═══════ -->
+<section class="section" id="etats">
+  <div class="section-header">
+    <div class="section-num">🎨</div>
+    <div>
+      <div class="section-title">Référence : couleurs &amp; états</div>
+      <div class="section-subtitle">Aide-mémoire visuel</div>
+    </div>
+  </div>
+
+  <h3>Badges de statut des tournées</h3>
+  <div class="quick-ref">
+    <div class="quick-ref-header">Statuts des tournées</div>
+    <div class="quick-ref-body">
+      <div class="quick-ref-row"><div class="quick-ref-icon">🔵</div><div><span class="badge badge-blue">En cours</span></div><div>Tournée active, avancement normal, pas d'écart significatif détecté.</div></div>
+      <div class="quick-ref-row"><div class="quick-ref-icon">🟠</div><div><span class="badge badge-red badge-pulse">⚠ À risque</span></div><div>Retard détecté. Nécessite votre attention immédiate. Clignote doucement.</div></div>
+      <div class="quick-ref-row"><div class="quick-ref-icon">🟢</div><div><span class="badge badge-green">Clôturée</span></div><div>Tournée terminée. Données consultables, actions désactivées.</div></div>
+    </div>
+  </div>
+
+  <h3>Badges de statut des colis</h3>
+  <div class="quick-ref">
+    <div class="quick-ref-header">Statuts des colis</div>
+    <div class="quick-ref-body">
+      <div class="quick-ref-row"><div><span class="badge badge-blue">À livrer</span></div><div>Colis en attente. Bouton « Instruction » disponible.</div></div>
+      <div class="quick-ref-row"><div><span class="badge badge-green">✓ Livré</span></div><div>Livraison confirmée avec horodatage. Aucune action possible.</div></div>
+      <div class="quick-ref-row"><div><span class="badge badge-red">✗ Échec</span></div><div>Non-livraison. Motif normalisé affiché (absent, accès impossible, refus…). Bouton « Relancer » disponible.</div></div>
+    </div>
+  </div>
+
+  <h3>Badges d'état des livreurs</h3>
+  <div class="quick-ref">
+    <div class="quick-ref-header">États des livreurs (écran W-08)</div>
+    <div class="quick-ref-body">
+      <div class="quick-ref-row"><div><span class="badge badge-grey">Sans tournée</span></div><div>Livreur disponible. Action : lui affecter une tournée.</div></div>
+      <div class="quick-ref-row"><div><span class="badge badge-blue">Affecté</span></div><div>Tournée assignée, non lancée. Action : voir préparation / lancer.</div></div>
+      <div class="quick-ref-row"><div><span class="badge badge-green">En cours</span></div><div>Livreur sur la route. Action : voir sa tournée en temps réel.</div></div>
+    </div>
+  </div>
+
+  <h3>Types de broadcast</h3>
+  <div class="quick-ref">
+    <div class="quick-ref-header">Types de messages broadcast</div>
+    <div class="quick-ref-body">
+      <div class="quick-ref-row"><div><span class="badge badge-red">🚨 Alerte</span></div><div>Incident urgent nécessitant une réaction immédiate du livreur.</div></div>
+      <div class="quick-ref-row"><div><span class="badge badge-blue">ℹ️ Info</span></div><div>Information générale utile mais non urgente.</div></div>
+      <div class="quick-ref-row"><div><span class="badge" style="background:#DCFCE7;color:#15803D;">📋 Consigne</span></div><div>Instruction opérationnelle à suivre pour la tournée en cours.</div></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════ AIDE ═══════ -->
+<section class="section" id="aide">
+  <div class="section-header">
+    <div class="section-num">🆘</div>
+    <div>
+      <div class="section-title">Aide &amp; support</div>
+      <div class="section-subtitle">Que faire en cas de problème</div>
+    </div>
+  </div>
+
+  <h3>Problèmes fréquents</h3>
+  <div class="quick-ref">
+    <div class="quick-ref-header">Résolution des problèmes courants</div>
+    <div class="quick-ref-body">
+      <div class="quick-ref-row">
+        <div class="quick-ref-icon">📡</div>
+        <div class="quick-ref-label">Badge LIVE rouge</div>
+        <div>Connexion perdue. Appuyez sur <strong>F5</strong> pour forcer la reconnexion. Si le problème persiste, vérifiez votre connexion Internet.</div>
+      </div>
+      <div class="quick-ref-row">
+        <div class="quick-ref-icon">🔒</div>
+        <div class="quick-ref-label">Erreur 403 Accès refusé</div>
+        <div>Votre compte n'a pas le rôle SUPERVISEUR. Contactez votre DSI pour attribution du rôle.</div>
+      </div>
+      <div class="quick-ref-row">
+        <div class="quick-ref-icon">📨</div>
+        <div class="quick-ref-label">Bouton Instruction grisé</div>
+        <div>Le colis est déjà livré/en échec, ou une instruction est déjà en attente pour ce colis.</div>
+      </div>
+      <div class="quick-ref-row">
+        <div class="quick-ref-icon">📢</div>
+        <div class="quick-ref-label">Broadcast rejeté</div>
+        <div>Aucun livreur EN_COURS dans le ciblage sélectionné. Changez de secteur ou choisissez « Tous ».</div>
+      </div>
+      <div class="quick-ref-row">
+        <div class="quick-ref-icon">🌀</div>
+        <div class="quick-ref-label">Page qui charge indéfiniment</div>
+        <div>Fermez l'onglet et rouvrez l'URL. Si le problème persiste, videz le cache du navigateur (Ctrl+Shift+Del).</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Navigateurs recommandés</h3>
+  <div class="tag-grid">
+    <div class="tag">✅ Google Chrome (recommandé)</div>
+    <div class="tag">✅ Microsoft Edge</div>
+    <div class="tag">✅ Firefox</div>
+    <div class="tag">⚠️ Safari (support partiel)</div>
+    <div class="tag">❌ Internet Explorer (non supporté)</div>
+  </div>
+
+  <div class="callout callout-tip">
+    <span class="callout-icon">📱</span>
+    <div><strong>Accès mobile :</strong> DocuPost Supervision est optimisé pour les grands écrans (ordinateur ou tablette en mode paysage). Sur smartphone, certaines fonctionnalités peuvent être difficiles à utiliser.</div>
+  </div>
+
+  <h3>Contact support</h3>
+  <div class="quick-ref">
+    <div class="quick-ref-header">Contacts support DocuPost</div>
+    <div class="quick-ref-body">
+      <div class="quick-ref-row"><div class="quick-ref-icon">📧</div><div class="quick-ref-label">Support technique</div><div class="quick-ref-val">support-docupost@docaposte.fr</div></div>
+      <div class="quick-ref-row"><div class="quick-ref-icon">📞</div><div class="quick-ref-label">Hotline (heures ouvrées)</div><div class="quick-ref-val">0800 XXX XXX (numéro interne)</div></div>
+      <div class="quick-ref-row"><div class="quick-ref-icon">📖</div><div class="quick-ref-label">Base de connaissance</div><div class="quick-ref-val">intranet.docaposte.fr/docupost</div></div>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<!-- ─── FOOTER ─── -->
+<footer class="footer">
+  <div>
+    <strong>DocuPost</strong> · Guide Superviseur · Version 1.0<br>
+    © 2026 Docaposte — Usage interne uniquement
+  </div>
+  <div style="text-align:right;">
+    Mis à jour le 26 avril 2026<br>
+    <span style="font-size:11px;">Pour toute correction : support-docupost@docaposte.fr</span>
+  </div>
+</footer>
+
+<script>
+  // Highlight active nav item on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navItems = document.querySelectorAll('.nav-item[href]');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navItems.forEach(item => {
+          item.classList.remove('active');
+          if (item.getAttribute('href') === '#' + entry.target.id) {
+            item.classList.add('active');
+          }
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
